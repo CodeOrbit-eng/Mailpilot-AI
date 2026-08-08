@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MailPilot AI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{background:#070b14;color:#fff;min-height:100vh}
+.container{width:92%;max-width:1250px;margin:auto}
+nav{height:75px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #202638}
+.logo{font-size:24px;font-weight:800}.logo span{color:#6c63ff}
+.badge{background:#111827;border:1px solid #283047;padding:8px 15px;border-radius:20px;color:#aab3c5;font-size:13px}
+.hero{text-align:center;padding:55px 20px 35px}.hero h1{font-size:48px;line-height:1.1;margin-bottom:15px}.hero h1 span{color:#766cff}.hero p{color:#9da7bb;font-size:17px}
+.workspace{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-bottom:40px}
+.card{background:#0d1320;border:1px solid #222b3e;border-radius:20px;padding:25px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.card h2{font-size:19px;margin-bottom:18px}
+input,textarea{width:100%;background:#080d18;border:1px solid #293349;color:white;border-radius:12px;padding:14px;outline:none;margin-bottom:14px;font-size:14px}
+textarea{height:250px;resize:none}input:focus,textarea:focus{border-color:#6c63ff}
+button{border:none;cursor:pointer;border-radius:12px;padding:13px 20px;font-weight:700;transition:.2s}
+.analyze{width:100%;background:#6c63ff;color:white;font-size:15px}.analyze:hover{background:#827aff;transform:translateY(-2px)}
+.results{display:none}.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.result-box{background:#090f1b;border:1px solid #242e42;padding:18px;border-radius:15px}
+.result-box h3{color:#8994aa;font-size:12px;text-transform:uppercase;margin-bottom:9px}.result-box p{color:#e7eaf0;line-height:1.5}
+.priority{font-weight:800}.high{color:#ff5f67}.medium{color:#ffc857}.low{color:#4ade80}
+.task{padding:9px 0;border-bottom:1px solid #20283a}.reply{margin-top:15px;background:#111827;padding:15px;border-radius:12px;line-height:1.5}
+.copy{margin-top:12px;background:#252d42;color:white}.copy:hover{background:#343e58}
+.demo{margin-top:25px}.demo-title{color:#8e98ab;font-size:13px;margin-bottom:10px}.demo-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.demo-buttons button{background:#151d2d;color:#c9d0df;border:1px solid #293349}.demo-buttons button:hover{border-color:#6c63ff;color:white}
+footer{text-align:center;color:#667085;padding:30px;font-size:13px}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.hero h1{font-size:36px}}
+@media(max-width:550px){.result-grid{grid-template-columns:1fr}nav{height:65px}.logo{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="container">
+<nav><div class="logo">Mail<span>Pilot</span> AI</div><div class="badge">✦ AI Email Assistant</div></nav>
+<section class="hero"><h1>Turn Emails Into <span>Action.</span></h1><p>Analyze emails, detect urgency, extract tasks and generate smart replies.</p></section>
+<div class="workspace">
+<div class="card">
+<h2>📧 Email Analyzer</h2>
+<input id="subject" type="text" placeholder="Email subject...">
+<textarea id="email" placeholder="Paste your email here..."></textarea>
+<button class="analyze" onclick="analyzeEmail()">✨ Analyze Email</button>
+<div class="demo"><div class="demo-title">Try a sample email</div><div class="demo-buttons">
+<button onclick="projectEmail()">📚 Project</button><button onclick="meetingEmail()">📅 Meeting</button><button onclick="phishingEmail()">⚠️ Phishing</button>
+</div></div></div>
+<div class="card results" id="results">
+<h2>🧠 AI Analysis</h2>
+<div class="result-grid">
+<div class="result-box"><h3>Summary</h3><p id="summary"></p></div>
+<div class="result-box"><h3>Priority</h3><p id="priority" class="priority"></p></div>
+<div class="result-box"><h3>Category</h3><p id="category"></p></div>
+<div class="result-box"><h3>Security</h3><p id="security"></p></div>
+</div><br>
+<div class="result-box"><h3>Tasks & Deadlines</h3><div id="tasks"></div></div><br>
+<div class="result-box"><h3>🤖 Smart Reply</h3><div class="reply" id="reply"></div><button class="copy" onclick="copyReply()">📋 Copy Reply</button></div>
+</div></div>
+<footer>MailPilot AI • AI-powered productivity assistant</footer>
+</div>
+<script>
+function analyzeEmail(){
+const subject=document.getElementById("subject").value.toLowerCase();
+const email=document.getElementById("email").value.toLowerCase();
+if(email.trim()===""){alert("Please paste an email first.");return}
+document.getElementById("results").style.display="block";
+let summary="This email contains general information and may require your attention.";
+let priority="🟢 LOW",priorityClass="low",category="General",security="🛡️ SAFE";
+let tasks='<div class="task">No specific action detected.</div>';
+let reply="Thank you for your email. I have received the information.";
+const phishingWords=["won","winner","prize","claim","urgent","password","verify your account","click the link","bank account","lottery","free money"];
+let isPhishing=phishingWords.some(word=>email.includes(word));
+if(isPhishing){
+security="⚠️ SUSPICIOUS";category="Security Alert";priority="🔴 HIGH";priorityClass="high";
+summary="This email contains characteristics commonly associated with suspicious or phishing messages.";
+tasks='<div class="task">⚠️ Do not click suspicious links</div><div class="task">🔐 Avoid sharing passwords or personal information</div>';
+reply="I will verify the authenticity of this message before taking any action.";
+}else if(email.includes("project")||email.includes("submit")||email.includes("deadline")||email.includes("assignment")){
+priority="🔴 HIGH";priorityClass="high";category="College / Work";
+summary="This email requires the user to complete or submit a project-related task within a specified deadline.";
+tasks='<div class="task">☑ Complete the project/assignment</div><div class="task">📅 Submit it before the mentioned deadline</div>';
+reply="Thank you for the information. I will complete and submit the required work before the deadline.";
+}else if(email.includes("meeting")||email.includes("call")||email.includes("schedule")){
+priority="🟡 MEDIUM";priorityClass="medium";category="Meeting";
+summary="This email contains information about a meeting or scheduled discussion.";
+tasks='<div class="task">☑ Attend the scheduled meeting</div><div class="task">📅 Check the meeting date and time</div>';
+reply="Thank you for the update. I will attend the meeting as scheduled.";
+}else if(email.includes("urgent")||email.includes("immediately")||email.includes("as soon as possible")){
+priority="🔴 HIGH";priorityClass="high";category="Urgent";
+summary="This email requires immediate attention or action.";
+tasks='<div class="task">⚡ Review the request immediately</div><div class="task">☑ Respond as soon as possible</div>';
+reply="Thank you for informing me. I will look into this immediately and get back to you.";
+}
+document.getElementById("summary").innerText=summary;
+const p=document.getElementById("priority");p.innerText=priority;p.className="priority "+priorityClass;
+document.getElementById("category").innerText=category;document.getElementById("security").innerText=security;
+document.getElementById("tasks").innerHTML=tasks;document.getElementById("reply").innerText=reply;
+}
+function copyReply(){const reply=document.getElementById("reply").innerText;navigator.clipboard.writeText(reply);alert("Reply copied!")}
+function projectEmail(){document.getElementById("subject").value="Final Project Submission Deadline";document.getElementById("email").value=`Hello Students,
+
+Please submit your final project report by tomorrow at 10 AM.
+
+Make sure that the report contains all required sections.
+
+Regards,
+Project Coordinator`}
+function meetingEmail(){document.getElementById("subject").value="Team Meeting Tomorrow";document.getElementById("email").value=`Hello Team,
+
+We have a team meeting tomorrow at 11 AM.
+
+Please join the meeting on time and bring your project updates.
+
+Regards,
+Team Lead`}
+function phishingEmail(){document.getElementById("subject").value="Congratulations! You Won ₹50,000";document.getElementById("email").value=`Congratulations!
+
+You have won ₹50,000 in our special lottery.
+
+Click the link immediately to claim your prize.
+
+Please verify your account details to receive the money.`}
+</script>
+</body>
+</html>
